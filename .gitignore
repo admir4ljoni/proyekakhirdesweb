@@ -1,0 +1,23 @@
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Tooling (only if someone runs npm locally)
+node_modules/
+
+# AI agent files (local only)
+CLAUDE.md
+docs/
+.claude/
+AGENTS.md
+GEMINI.md
+.cursor/
+.gemini/
+.codex/
