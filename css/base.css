@@ -57,6 +57,38 @@ body {
 @view-transition {
   navigation: auto;
 }
+/* The clicked card grows into the era hero (same view-transition-name on both).
+   Both snapshots fill their box, so the portrait card and the wide hero don't stretch. */
+::view-transition-group(*) {
+  animation-duration: calc(var(--d-base) * 1.5);
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  height: 100%;
+  object-fit: cover;
+}
+/* Cards that have no partner on the new page leave quickly */
+::view-transition-old(*):only-child {
+  animation-duration: var(--d-fast);
+}
+/* The rest of the new page fades in once the image has mostly landed */
+::view-transition-old(root) {
+  animation: vt-fade-out var(--d-fast) var(--ease-out) both;
+}
+::view-transition-new(root) {
+  animation: vt-fade-in var(--d-base) var(--ease-out) var(--d-base) both;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
