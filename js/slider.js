@@ -1,40 +1,69 @@
-// Home slider. One slide is active at a time; go(n) moves everything to slide n.
+// Home slider: a row of cards you drag, wheel or key through.
+// `target` is where the row should be; every frame `x` eases toward it, which gives the smooth feel.
+// The card closest to the middle is the active one.
 
 const slider = document.querySelector(".slider");
 const track = document.querySelector(".slider-track");
 const slides = [...track.children];
+const images = slides.map((s) => s.querySelector("img"));
+const caption = document.querySelector(".slider-caption");
 const counter = document.querySelector(".header-counter");
 const ruler = document.querySelector(".ruler");
 const rulerYear = document.querySelector(".ruler-year");
 const FIRST_YEAR = 1290;
 const LAST_YEAR = 2010;
+const EASE = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0.1; // share of the gap closed per frame
 
-let active = 0;
-let x = 0; // current track position in px
+let x = 0;
+let target = 0;
+let active = -1;
+let mids = []; // centre of each card inside the track, in px
 
 const pad = (n) => String(n).padStart(2, "0");
+const clampIndex = (n) => Math.max(0, Math.min(slides.length - 1, n));
 
-// Track position that puts slide n in the middle of the screen
-const centre = (n) => innerWidth / 2 - slides[n].offsetLeft - slides[n].offsetWidth / 2;
+// Track position that puts card n in the middle of the screen
+const centre = (n) => innerWidth / 2 - mids[n];
 
-function move(px) {
-  x = px;
-  track.style.transform = `translate3d(${x}px, 0, 0)`;
+// Card whose centred position is closest to px
+const nearest = (px) =>
+  slides.reduce((best, _, k) => (Math.abs(centre(k) - px) < Math.abs(centre(best) - px) ? k : best), 0);
+
+const go = (n) => (target = centre(clampIndex(n)));
+
+function measure() {
+  mids = slides.map((s) => s.offsetLeft + s.offsetWidth / 2);
 }
 
-function go(n) {
-  active = Math.max(0, Math.min(slides.length - 1, n));
-  const slide = slides[active];
-
-  move(centre(active));
-  slider.scrollLeft = 0; // focusing a slide must not scroll the container
+function setActive(n) {
+  if (n === active) return;
+  active = n;
+  const slide = slides[n];
   slides.forEach((s) => s.toggleAttribute("data-active", s === slide));
 
   document.body.dataset.era = slide.dataset.slug;
-  counter.textContent = `${pad(active + 1)} / ${pad(slides.length)}`;
+  counter.textContent = `${pad(n + 1)} / ${pad(slides.length)}`;
   rulerYear.textContent = slide.dataset.year;
   ruler.style.setProperty("--p", (slide.dataset.year - FIRST_YEAR) / (LAST_YEAR - FIRST_YEAR));
   history.replaceState(null, "", "#" + slide.dataset.slug);
+
+  caption.replaceChildren(...slide.querySelector(".slide-text").cloneNode(true).children);
+  caption.animate([{ opacity: 0, transform: "translateY(1rem)" }, { opacity: 1, transform: "none" }], {
+    duration: 600,
+    easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+  });
+}
+
+// Every frame: ease toward the target, move the row, slide each image a little (parallax)
+function frame() {
+  x += (target - x) * EASE;
+  track.style.transform = `translate3d(${x}px, 0, 0)`;
+  mids.forEach((mid, k) => {
+    const offset = (mid + x - innerWidth / 2) / innerWidth; // 0 in the middle, about ±1 at the edges
+    images[k].style.transform = `translateX(${offset * -10}%)`;
+  });
+  setActive(nearest(x));
+  requestAnimationFrame(frame);
 }
 
 // Hide the nav hint after the first drag, wheel or key press
@@ -46,18 +75,14 @@ for (let year = FIRST_YEAR; year <= LAST_YEAR; year += 10) {
   ticks.insertAdjacentHTML("beforeend", year % 100 ? "<i></i>" : '<i class="major"></i>');
 }
 
-// Slide whose centred position is closest to px
-const nearest = (px) =>
-  slides.reduce((best, _, k) => (Math.abs(centre(k) - px) < Math.abs(centre(best) - px) ? k : best), 0);
-
-// Drag: follow the pointer 1:1, then throw by the release speed and snap
+// Drag: the row follows the pointer, then is thrown by the release speed and snaps to a card
 let startX = null;
-let startPos, lastX, lastT, speed, dragged;
+let startTarget, lastX, lastT, speed, dragged;
 
 track.addEventListener("pointerdown", (e) => {
   startX = lastX = e.clientX;
   lastT = e.timeStamp;
-  startPos = x;
+  startTarget = target;
   speed = 0;
   dragged = false;
 });
@@ -68,27 +93,27 @@ track.addEventListener("pointermove", (e) => {
   if (!dragged && Math.abs(dx) > 5) {
     dragged = true;
     track.setPointerCapture(e.pointerId); // only now, so plain clicks still reach the link
-    track.setAttribute("data-dragging", "");
+    document.body.setAttribute("data-dragging", "");
     used();
   }
   if (!dragged) return;
   speed = (e.clientX - lastX) / Math.max(1, e.timeStamp - lastT); // px per ms
   lastX = e.clientX;
   lastT = e.timeStamp;
-  move(startPos + dx);
+  target = startTarget + dx;
 });
 
 function release() {
   if (startX === null) return;
   startX = null;
-  track.removeAttribute("data-dragging");
-  if (dragged) go(nearest(x + speed * 200));
+  document.body.removeAttribute("data-dragging");
+  if (dragged) go(nearest(target + speed * 300));
 }
 track.addEventListener("pointerup", release);
 track.addEventListener("pointercancel", release);
 track.addEventListener("dragstart", (e) => e.preventDefault());
 
-// A drag is not a click; clicking a side slide brings it to the middle instead of opening it
+// A drag is not a click; clicking a side card brings it to the middle instead of opening it
 track.addEventListener("click", (e) => {
   const slide = e.target.closest(".slide");
   const afterDrag = dragged && e.detail > 0; // detail is 0 for Enter key "clicks"
@@ -98,16 +123,15 @@ track.addEventListener("click", (e) => {
   }
 });
 
-// Wheel / trackpad: one slide per gesture
-// Note: fixed 600ms lock; a long trackpad fling may still skip two slides
-let wheelLock = 0;
+// Wheel / trackpad scrolls freely, then snaps to a card once it stops
+let snapTimer;
 addEventListener(
   "wheel",
   (e) => {
     const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (Math.abs(delta) < 10 || e.timeStamp < wheelLock) return;
-    wheelLock = e.timeStamp + 600;
-    go(active + Math.sign(delta));
+    target = Math.max(centre(slides.length - 1), Math.min(centre(0), target - delta));
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(() => go(nearest(target)), 150);
     used();
   },
   { passive: true },
@@ -115,22 +139,27 @@ addEventListener(
 
 // Keyboard
 addEventListener("keydown", (e) => {
-  if (e.key === "ArrowRight") go(active + 1), used();
-  if (e.key === "ArrowLeft") go(active - 1), used();
+  if (e.key === "ArrowRight") go(nearest(target) + 1), used();
+  if (e.key === "ArrowLeft") go(nearest(target) - 1), used();
 });
-// Tab to a slide brings it to the middle. Keyboard focus only: a mouse click also focuses
-// the link, and must not make a side slide active before the click handler sees it.
+// Tab to a card brings it to the middle. Keyboard focus only: a mouse click also focuses
+// the link, and must not make a side card active before the click handler sees it.
 track.addEventListener("focusin", (e) => {
+  slider.scrollLeft = 0; // focusing must not scroll the container itself
   if (e.target.matches(":focus-visible")) go(slides.indexOf(e.target.closest(".slide")));
 });
-addEventListener("resize", () => go(active));
+addEventListener("resize", () => {
+  const n = nearest(target);
+  measure();
+  x = target = centre(n);
+});
 
-// Start on the slide named in the URL (index.html#keraton), without animating
+// Start on the card named in the URL (index.html#keraton), already in place
+document.body.setAttribute("data-js", "");
 slider.style.overflow = "hidden";
-track.setAttribute("data-dragging", "");
-go(slides.findIndex((s) => "#" + s.dataset.slug === location.hash));
-track.offsetWidth; // apply the start position before turning transitions back on
-track.removeAttribute("data-dragging");
+measure();
+x = target = centre(Math.max(0, slides.findIndex((s) => "#" + s.dataset.slug === location.hash)));
+frame();
 
 // Custom cursor (mouse and pen only)
 const cursor = document.querySelector(".cursor");
