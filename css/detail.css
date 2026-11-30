@@ -6,6 +6,12 @@ main {
 
 .era-hero {
   aspect-ratio: 9 / 4; /* 1440 × 640 */
+  overflow: hidden;
+}
+.era-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .era-intro,
