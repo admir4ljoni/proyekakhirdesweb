@@ -21,3 +21,6 @@ GEMINI.md
 .cursor/
 .gemini/
 .codex/
+
+# Secrets
+.env
