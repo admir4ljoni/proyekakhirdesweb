@@ -114,3 +114,24 @@ main {
     grid-column: auto;
   }
 }
+
+/* Magnifier lens (added by detail.js) */
+.magnifier {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 180px;
+  height: 180px;
+  overflow: hidden;
+  border: 2px solid var(--c-ink);
+  border-radius: 50%;
+  background: var(--c-bg);
+  pointer-events: none;
+}
+.magnifier > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
