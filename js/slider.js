@@ -98,6 +98,21 @@ track.addEventListener("click", (e) => {
   }
 });
 
+// Wheel / trackpad: one slide per gesture
+// Note: fixed 600ms lock; a long trackpad fling may still skip two slides
+let wheelLock = 0;
+addEventListener(
+  "wheel",
+  (e) => {
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(delta) < 10 || e.timeStamp < wheelLock) return;
+    wheelLock = e.timeStamp + 600;
+    go(active + Math.sign(delta));
+    used();
+  },
+  { passive: true },
+);
+
 // Keyboard
 addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") go(active + 1), used();
