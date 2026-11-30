@@ -37,6 +37,7 @@ function measure() {
 
 function setActive(n) {
   if (n === active) return;
+  const first = active === -1;
   active = n;
   const slide = slides[n];
   slides.forEach((s) => s.toggleAttribute("data-active", s === slide));
@@ -48,6 +49,7 @@ function setActive(n) {
   history.replaceState(null, "", "#" + slide.dataset.slug);
 
   caption.replaceChildren(...slide.querySelector(".slide-text").cloneNode(true).children);
+  if (first) return; // the intro fades the first caption in
   caption.animate([{ opacity: 0, transform: "translateY(1rem)" }, { opacity: 1, transform: "none" }], {
     duration: 600,
     easing: "cubic-bezier(0.16, 1, 0.3, 1)",
@@ -154,7 +156,19 @@ addEventListener("resize", () => {
   x = target = centre(n);
 });
 
-// Start on the card named in the URL (index.html#keraton), already in place
+// Fresh visit (no #era in the URL): play the intro once the first images are ready
+if (!location.hash) {
+  document.body.dataset.intro = "wait";
+  slides.forEach((s, k) => s.style.setProperty("--i", k));
+  const ready = Promise.all(images.slice(0, 4).map((img) => img.decode().catch(() => {})));
+  const timeout = new Promise((done) => setTimeout(done, 2000));
+  Promise.race([ready, timeout]).then(() => (document.body.dataset.intro = "play"));
+}
+
+// Start on the card named in the URL (index.html#keraton), already in place.
+// The theme is switched without its fade, which is turned back on after the first frames.
+document.body.style.transition = "none";
+requestAnimationFrame(() => requestAnimationFrame(() => (document.body.style.transition = "")));
 document.body.setAttribute("data-js", "");
 slider.style.overflow = "hidden";
 measure();

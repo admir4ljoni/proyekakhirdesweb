@@ -150,6 +150,42 @@
   background: var(--c-accent);
 }
 
+/* Intro on a fresh visit: hidden while the first images load ("wait"),
+   then the cards gather from scattered spots into the row ("play") */
+[data-intro="wait"] .slide,
+[data-intro="wait"] .slider-caption,
+[data-intro="wait"] .nav-hint,
+[data-intro="wait"] .ruler {
+  visibility: hidden;
+}
+[data-intro="play"] .slide {
+  animation: card-in var(--d-slow) var(--ease-out) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.slide:nth-child(odd) {
+  --from: 0 -40vh;
+}
+.slide:nth-child(even) {
+  --from: 0 40vh;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: var(--from);
+    scale: 0.5;
+  }
+}
+[data-intro="play"] .slider-caption,
+[data-intro="play"] .nav-hint,
+[data-intro="play"] .ruler {
+  animation: fade-in var(--d-slow) var(--ease-out) 800ms both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (max-width: 48rem) {
   .slider-page {
     --card-w: min(60vw, (100svh - 24rem) * 0.7);
