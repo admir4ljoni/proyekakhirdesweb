@@ -138,6 +138,9 @@
   .slider-track {
     gap: var(--s-3);
   }
+  .slide-title {
+    white-space: normal;
+  }
   .slide-meta {
     flex-direction: column;
     gap: var(--s-1);
