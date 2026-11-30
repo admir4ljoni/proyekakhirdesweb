@@ -118,7 +118,11 @@ addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") go(active + 1), used();
   if (e.key === "ArrowLeft") go(active - 1), used();
 });
-track.addEventListener("focusin", (e) => go(slides.indexOf(e.target.closest(".slide"))));
+// Tab to a slide brings it to the middle. Keyboard focus only: a mouse click also focuses
+// the link, and must not make a side slide active before the click handler sees it.
+track.addEventListener("focusin", (e) => {
+  if (e.target.matches(":focus-visible")) go(slides.indexOf(e.target.closest(".slide")));
+});
 addEventListener("resize", () => go(active));
 
 // Start on the slide named in the URL (index.html#keraton), without animating
