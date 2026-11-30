@@ -1,0 +1,147 @@
+/* Home: full-screen horizontal slider */
+
+.slider-page {
+  /* Slide width: 1120px on desktop, smaller on short or narrow screens */
+  --slide-w: min(78vw, 1120px, (100svh - 21rem) * 2);
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* Without JS the track simply scrolls; slider.js turns this off */
+.slider {
+  overflow-x: auto;
+  padding-top: var(--s-3);
+}
+
+.slider-track {
+  position: relative;
+  display: flex;
+  gap: var(--s-5);
+  width: max-content;
+  padding-inline: calc((100vw - var(--slide-w)) / 2);
+  touch-action: pan-y;
+  user-select: none;
+  transition: transform var(--d-base) var(--ease-out);
+}
+.slider-track[data-dragging] {
+  transition: none;
+}
+
+/* Slide */
+.slide {
+  flex: none;
+  width: var(--slide-w);
+  -webkit-user-drag: none;
+}
+.slide-img {
+  aspect-ratio: 2 / 1;
+  transition: opacity var(--d-base) var(--ease-out);
+}
+.slide:not([data-active]) .slide-img {
+  opacity: 0.45;
+}
+.slide-title {
+  position: absolute;
+  left: calc(var(--s-3) + var(--s-2));
+  bottom: var(--s-4);
+  font: 300 var(--fs-hero) / 0.95 var(--f-display);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.slide-meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-4);
+  margin-top: var(--s-4);
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+.slide[data-active] .slide-meta {
+  color: var(--c-ink);
+}
+.slide[data-active] .slide-meta .u-small {
+  color: var(--c-accent);
+}
+
+/* "Drag —— or use ← →", fades out after the first move */
+.nav-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: var(--s-3) 0 0 calc((100vw - var(--slide-w)) / 2);
+  color: var(--c-muted);
+  transition: opacity var(--d-base) var(--ease-out);
+}
+.nav-hint-rule {
+  width: 40px;
+  height: 1px;
+  background: currentColor;
+}
+[data-used] .nav-hint {
+  opacity: 0;
+}
+
+/* Year ruler: one tick per decade, fixed to the bottom */
+.ruler {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: min(1226px, 100vw - 2 * var(--s-3));
+  padding-block: var(--s-4);
+}
+.ruler-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--s-2);
+  color: var(--c-muted);
+}
+.ruler-year {
+  color: var(--c-ink);
+}
+.ruler-ticks {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 28px;
+}
+.ruler-ticks i {
+  width: 1px;
+  height: 8px;
+  background: var(--c-line);
+}
+.ruler-ticks .major {
+  height: 16px;
+  background: var(--c-muted);
+}
+/* Active tick: full-width layer moved by --p (0 = first year, 1 = last) */
+.ruler-now {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--p, 0) * 100%));
+  transition: transform var(--d-base) var(--ease-out);
+}
+.ruler-now::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 100%;
+  background: var(--c-accent);
+}
+
+@media (max-width: 48rem) {
+  .slider-page {
+    --slide-w: 86vw;
+  }
+  .slider-track {
+    gap: var(--s-3);
+  }
+  .slide-meta {
+    flex-direction: column;
+    gap: var(--s-1);
+    margin-top: var(--s-3);
+    white-space: normal;
+  }
+}
