@@ -135,3 +135,21 @@ main {
   left: 0;
   transform-origin: 0 0;
 }
+
+/* Fade up while scrolling into view (browsers without support just show it) */
+@supports (animation-timeline: view()) {
+  .era-heading,
+  .era-body,
+  .motif,
+  .era-pager {
+    animation: fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--s-4));
+  }
+}
