@@ -46,6 +46,57 @@ for (let year = FIRST_YEAR; year <= LAST_YEAR; year += 10) {
   ticks.insertAdjacentHTML("beforeend", year % 100 ? "<i></i>" : '<i class="major"></i>');
 }
 
+// Slide whose centred position is closest to px
+const nearest = (px) =>
+  slides.reduce((best, _, k) => (Math.abs(centre(k) - px) < Math.abs(centre(best) - px) ? k : best), 0);
+
+// Drag: follow the pointer 1:1, then throw by the release speed and snap
+let startX = null;
+let startPos, lastX, lastT, speed, dragged;
+
+track.addEventListener("pointerdown", (e) => {
+  startX = lastX = e.clientX;
+  lastT = e.timeStamp;
+  startPos = x;
+  speed = 0;
+  dragged = false;
+});
+
+track.addEventListener("pointermove", (e) => {
+  if (startX === null) return;
+  const dx = e.clientX - startX;
+  if (!dragged && Math.abs(dx) > 5) {
+    dragged = true;
+    track.setPointerCapture(e.pointerId); // only now, so plain clicks still reach the link
+    track.setAttribute("data-dragging", "");
+    used();
+  }
+  if (!dragged) return;
+  speed = (e.clientX - lastX) / Math.max(1, e.timeStamp - lastT); // px per ms
+  lastX = e.clientX;
+  lastT = e.timeStamp;
+  move(startPos + dx);
+});
+
+function release() {
+  if (startX === null) return;
+  startX = null;
+  track.removeAttribute("data-dragging");
+  if (dragged) go(nearest(x + speed * 200));
+}
+track.addEventListener("pointerup", release);
+track.addEventListener("pointercancel", release);
+track.addEventListener("dragstart", (e) => e.preventDefault());
+
+// A drag is not a click; clicking a side slide brings it to the middle instead of opening it
+track.addEventListener("click", (e) => {
+  const slide = e.target.closest(".slide");
+  if (dragged || slide !== slides[active]) {
+    e.preventDefault();
+    if (!dragged) go(slides.indexOf(slide));
+  }
+});
+
 // Keyboard
 addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") go(active + 1), used();
