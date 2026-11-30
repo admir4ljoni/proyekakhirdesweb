@@ -1,0 +1,68 @@
+/* The only file with raw values. Everything else uses var(--…). */
+
+:root {
+  /* Color (default theme) */
+  --c-bg: #f3ecdf;
+  --c-ink: #1e1813;
+  --c-muted: #6b5e50;
+  --c-accent: #8a4b22;
+  --c-line: #cac1b4;
+
+  /* Type */
+  --f-display: "Cormorant Garamond", Georgia, serif;
+  --f-text: "Instrument Sans", system-ui, sans-serif;
+  --fs-hero: clamp(3.5rem, 10vw, 9rem); /* 144px */
+  --fs-title: clamp(2.25rem, 4vw, 3.5rem); /* 56px */
+  --fs-brand: 1.75rem; /* 28px */
+  --fs-line: 1.375rem; /* 22px */
+  --fs-body: 1.125rem; /* 18px */
+  --fs-ui: 0.875rem; /* 14px */
+  --fs-small: 0.8125rem; /* 13px */
+
+  /* Space */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 16px;
+  --s-4: 32px;
+  --s-5: 64px;
+  --s-6: 128px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --d-fast: 200ms;
+  --d-base: 600ms;
+  --d-slow: 1200ms;
+}
+
+/* Era themes: one selector per era. Eras without a theme use the default. */
+[data-era="majapahit"] {
+  --c-bg: #2a1e17;
+  --c-ink: #efe3cf;
+  --c-muted: #b8a58c;
+  --c-accent: #c9974a;
+  --c-line: #4d3d31;
+}
+
+[data-era="keraton"] {
+  --c-bg: #f1e6d0;
+  --c-ink: #1f1712;
+  --c-muted: #6a5a48;
+  --c-accent: #7a3e1d;
+  --c-line: #c8bca7;
+}
+
+[data-era="hokokai"] {
+  --c-bg: #1f2233;
+  --c-ink: #f2ede4;
+  --c-muted: #b3afc2;
+  --c-accent: #d98c6a;
+  --c-line: #3e4157;
+}
+
+[data-era="unesco"] {
+  --c-bg: #16233b;
+  --c-ink: #f3ecdf;
+  --c-muted: #afb6c6;
+  --c-accent: #d4a64a;
+  --c-line: #35435e;
+}
