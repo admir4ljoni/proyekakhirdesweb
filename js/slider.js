@@ -127,3 +127,14 @@ track.setAttribute("data-dragging", "");
 go(slides.findIndex((s) => "#" + s.dataset.slug === location.hash));
 track.offsetWidth; // apply the start position before turning transitions back on
 track.removeAttribute("data-dragging");
+
+// Custom cursor (mouse and pen only)
+const cursor = document.querySelector(".cursor");
+if (matchMedia("(pointer: fine)").matches) {
+  addEventListener("pointermove", (e) => {
+    document.body.setAttribute("data-cursor", "");
+    cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    const slide = e.target.closest(".slide");
+    cursor.dataset.state = slide?.hasAttribute("data-active") ? "open" : e.target.closest(".slider-track") ? "drag" : "";
+  });
+}

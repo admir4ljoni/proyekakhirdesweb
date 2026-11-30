@@ -145,3 +145,57 @@
     white-space: normal;
   }
 }
+
+/* Custom cursor: dot, "Drag" over the track, "Open" over the active slide */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  translate: -50% -50%;
+  border: 1px solid var(--c-ink);
+  border-radius: 50%;
+  background: var(--c-ink);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    width var(--d-fast) var(--ease-out),
+    height var(--d-fast) var(--ease-out),
+    background-color var(--d-fast) var(--ease-out);
+}
+.cursor[data-state="drag"],
+.cursor[data-state="open"] {
+  width: 80px;
+  height: 80px;
+}
+.cursor[data-state="drag"] {
+  background: transparent;
+}
+.cursor[data-state="drag"]::after {
+  content: "Drag";
+}
+.cursor[data-state="open"] {
+  border-color: var(--c-accent);
+  background: var(--c-accent);
+  color: var(--c-bg);
+}
+.cursor[data-state="open"]::after {
+  content: "Open";
+}
+/* Only once slider.js has the cursor moving, never on touch screens */
+[data-cursor],
+[data-cursor] a {
+  cursor: none;
+}
+[data-cursor] .cursor {
+  opacity: 1;
+}
+@media (pointer: coarse) {
+  .cursor {
+    display: none;
+  }
+}
