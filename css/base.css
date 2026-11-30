@@ -1,0 +1,166 @@
+/* Fonts */
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("../assets/fonts/cormorant-garamond.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("../assets/fonts/cormorant-garamond-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../assets/fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+body {
+  min-height: 100svh;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font: 400 var(--fs-body) / 1.6 var(--f-text);
+  transition:
+    background-color var(--d-base) var(--ease-out),
+    color var(--d-base) var(--ease-out);
+}
+
+/* Focus: 2px accent outline in every theme */
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Page transitions between home and era pages */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* Text styles */
+.u-small {
+  font: 500 var(--fs-small) / 1.3 var(--f-text);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.u-line {
+  font: italic 400 var(--fs-line) / 1.3 var(--f-display);
+}
+.u-ui {
+  font: 500 var(--fs-ui) / 1.4 var(--f-text);
+}
+
+/* Skip link: only visible on focus */
+.skip-link {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  z-index: 10;
+  padding: var(--s-2) var(--s-3);
+  border-radius: 2px;
+  background: var(--c-ink);
+  color: var(--c-bg);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* Header, shared by every page */
+.header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--s-4) var(--s-5);
+}
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.header-left {
+  gap: var(--s-5);
+}
+.header-brand {
+  font: 500 var(--fs-brand) / normal var(--f-display);
+}
+.header-counter {
+  color: var(--c-muted);
+}
+.header a {
+  padding-block: var(--s-1);
+}
+.header a:hover {
+  color: var(--c-accent);
+}
+
+/* Image placeholder: tinted box with a kawung mark and the file name.
+   Swap for <img src="…webp" width height alt> once the images exist. */
+.ph {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c-accent) 16%, var(--c-bg));
+}
+.ph::before {
+  content: "";
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  width: 64px;
+  height: 64px;
+  background: var(--c-accent);
+  mask: url("../assets/img/kawung.svg") center / contain no-repeat;
+}
+.ph::after {
+  content: attr(data-caption);
+  position: absolute;
+  bottom: var(--s-2);
+  left: var(--s-3);
+  font: 500 var(--fs-small) / 1.3 var(--f-text);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+@media (max-width: 48rem) {
+  .header {
+    padding: var(--s-3);
+  }
+  .header-left {
+    gap: var(--s-3);
+  }
+}
