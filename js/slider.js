@@ -91,9 +91,10 @@ track.addEventListener("dragstart", (e) => e.preventDefault());
 // A drag is not a click; clicking a side slide brings it to the middle instead of opening it
 track.addEventListener("click", (e) => {
   const slide = e.target.closest(".slide");
-  if (dragged || slide !== slides[active]) {
+  const afterDrag = dragged && e.detail > 0; // detail is 0 for Enter key "clicks"
+  if (afterDrag || slide !== slides[active]) {
     e.preventDefault();
-    if (!dragged) go(slides.indexOf(slide));
+    if (slide && !afterDrag) go(slides.indexOf(slide));
   }
 });
 
