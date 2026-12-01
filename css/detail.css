@@ -5,7 +5,6 @@ main {
 }
 
 .era-hero {
-  view-transition-class: hero;
   aspect-ratio: 9 / 4; /* 1440 × 640 */
   overflow: hidden;
 }

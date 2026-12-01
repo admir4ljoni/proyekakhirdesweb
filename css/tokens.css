@@ -66,12 +66,3 @@
   --c-accent: #d4a64a;
   --c-line: #35435e;
 }
-
-/* Home full view: light text on a darkened photo, whatever the era */
-[data-view="full"] {
-  --c-ink: #f6efe3;
-  --c-muted: #d8ccb9;
-  --c-accent: #e9c48c;
-  --c-line: #8f8577;
-  --scrim: linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.2) 35%, rgb(0 0 0 / 0.25) 65%, rgb(0 0 0 / 0.65));
-}

@@ -68,14 +68,6 @@ body {
   height: 100%;
   object-fit: cover;
 }
-/* Hero images (view-transition-class: hero) are the same photo before and after,
-   so don't cross-fade two crops of it: just stretch the new one into place */
-::view-transition-old(*.hero) {
-  display: none;
-}
-::view-transition-new(*.hero) {
-  animation: none;
-}
 /* Cards that have no partner on the new page leave quickly */
 ::view-transition-old(*):only-child {
   animation-duration: var(--d-fast);

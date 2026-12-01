@@ -1,6 +1,4 @@
-/* Home, two views (body[data-view]):
-   "full": the active era's image fills the screen, title in the middle
-   "row":  a row of portrait cards you drag through; the card nearest the middle is active */
+/* Home: a row of portrait cards you drag through. The card in the middle is active. */
 
 .slider-page {
   /* Card width: 22vw, smaller on short or narrow screens. Cards are 7:10 portraits. */
@@ -33,7 +31,6 @@
   -webkit-user-drag: none;
 }
 .slide-img {
-  view-transition-class: hero;
   aspect-ratio: 7 / 10;
   overflow: hidden;
   background: color-mix(in srgb, var(--c-accent) 16%, var(--c-bg));
@@ -49,6 +46,9 @@
   margin-left: -15%;
   object-fit: cover;
   pointer-events: none;
+}
+.slide:not([data-active]) .slide-img {
+  opacity: 0.45;
 }
 [data-dragging] .slide-img {
   scale: 0.94;
@@ -80,60 +80,6 @@
 .slide-title {
   font: 300 var(--fs-title) / 1 var(--f-display);
   letter-spacing: -0.01em;
-}
-
-/* Full view */
-.slider-full {
-  display: none;
-}
-[data-view] .slider-full {
-  view-transition-class: hero;
-  display: block;
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-}
-[data-view="row"] .slider-full {
-  visibility: hidden;
-}
-.slider-full img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.slider-full::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--scrim);
-}
-[data-view="full"] .slider-track {
-  opacity: 0;
-  pointer-events: none;
-}
-/* Title, years and line sit in the middle of the photo */
-[data-view="full"] .slider-info {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  pointer-events: none;
-}
-[data-view="full"] .slider-caption .slide-title {
-  font-size: var(--fs-hero);
-  font-weight: 300;
-}
-.ruler {
-  z-index: 2;
-}
-/* Full → row happens as you start dragging, so it is quicker than opening a card */
-html[data-vt="row"]::view-transition-group(*) {
-  animation-duration: var(--d-base);
-}
-html[data-vt="row"]::view-transition-new(root) {
-  animation: vt-fade-in var(--d-fast) var(--ease-out) both;
 }
 
 /* "Drag —— or use ← →", fades out after the first move */
