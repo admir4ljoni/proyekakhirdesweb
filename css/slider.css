@@ -2,7 +2,7 @@
 
 .slider-page {
   /* Card width: 22vw, smaller on short or narrow screens. Cards are 7:10 portraits. */
-  --card-w: min(22vw, 340px, (100svh - 26rem) * 0.7);
+  --card-w: max(100px, min(22vw, 340px, (100svh - 26rem) * 0.7));
   --card-gap: 2vw;
   height: 100svh;
   overflow: hidden;
@@ -189,8 +189,31 @@
 
 @media (max-width: 48rem) {
   .slider-page {
-    --card-w: min(60vw, (100svh - 24rem) * 0.7);
+    --card-w: max(100px, min(60vw, (100svh - 24rem) * 0.7));
     --card-gap: var(--s-3);
+  }
+}
+
+/* Short screens (landscape phones, small laptops): tighter spacing, caption without its line */
+@media (max-height: 40rem) {
+  .slider-page {
+    --card-w: max(100px, min(22vw, (100svh - 13rem) * 0.7));
+  }
+  .slider-page .header {
+    padding-block: var(--s-2);
+  }
+  .slider-caption {
+    margin-top: var(--s-2);
+  }
+  .slider-caption .slide-title {
+    font-size: 2rem;
+  }
+  .slider-caption .u-line,
+  .nav-hint {
+    display: none;
+  }
+  .ruler {
+    padding-block: var(--s-2);
   }
 }
 
