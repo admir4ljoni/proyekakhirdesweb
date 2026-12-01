@@ -82,6 +82,7 @@ let startX = null;
 let startTarget, lastX, lastT, speed, dragged;
 
 track.addEventListener("pointerdown", (e) => {
+  if (!e.isPrimary || e.button !== 0) return; // first finger / left button only
   startX = lastX = e.clientX;
   lastT = e.timeStamp;
   startTarget = target;
@@ -90,7 +91,7 @@ track.addEventListener("pointerdown", (e) => {
 });
 
 track.addEventListener("pointermove", (e) => {
-  if (startX === null) return;
+  if (startX === null || !e.isPrimary) return;
   const dx = e.clientX - startX;
   if (!dragged && Math.abs(dx) > 5) {
     dragged = true;
@@ -111,8 +112,9 @@ function release() {
   document.body.removeAttribute("data-dragging");
   if (dragged) go(nearest(target + speed * 300));
 }
-track.addEventListener("pointerup", release);
-track.addEventListener("pointercancel", release);
+// Listen on the window: the button can be released anywhere, even before a drag has started
+addEventListener("pointerup", release);
+addEventListener("pointercancel", release);
 track.addEventListener("dragstart", (e) => e.preventDefault());
 
 // A drag is not a click; clicking a side card brings it to the middle instead of opening it
