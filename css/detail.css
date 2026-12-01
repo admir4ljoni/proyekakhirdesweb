@@ -2,6 +2,7 @@
 
 main {
   padding-bottom: var(--s-6);
+  overflow-x: clip; /* the magnifier lens may poke past the screen edge; never scroll sideways */
 }
 
 .era-hero {
