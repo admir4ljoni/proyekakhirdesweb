@@ -26,6 +26,9 @@ for (const card of document.querySelectorAll(".motif")) {
     show(card, e.clientX - box.left, e.clientY - box.top);
   });
   img.addEventListener("pointerleave", () => lens.remove());
-  card.addEventListener("focus", () => show(card, img.offsetWidth / 2, img.offsetHeight / 2));
+  // Keyboard focus only: a mouse click also focuses the card, and the lens would then stay put
+  card.addEventListener("focus", () => {
+    if (card.matches(":focus-visible")) show(card, img.offsetWidth / 2, img.offsetHeight / 2);
+  });
   card.addEventListener("blur", () => lens.remove());
 }
