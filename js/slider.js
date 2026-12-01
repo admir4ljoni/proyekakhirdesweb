@@ -43,9 +43,10 @@ function setActive(n) {
   active = n;
   const slide = slides[n];
   // Only the active card is in the Tab order; the arrow keys move between cards
-  slides.forEach((s) => {
+  slides.forEach((s, k) => {
     s.toggleAttribute("data-active", s === slide);
     s.tabIndex = s === slide ? 0 : -1;
+    markers[k].toggleAttribute("aria-current", s === slide);
   });
 
   document.body.dataset.era = slide.dataset.slug;
@@ -81,8 +82,22 @@ const used = () => document.body.setAttribute("data-used", "");
 // Year ruler ticks, one per decade; centuries are major
 const ticks = document.querySelector(".ruler-ticks");
 for (let year = FIRST_YEAR; year <= LAST_YEAR; year += 10) {
-  ticks.insertAdjacentHTML("beforeend", year % 100 ? "<i></i>" : '<i class="major"></i>');
+  ticks.insertAdjacentHTML("beforeend", year % 100 ? '<i aria-hidden="true"></i>' : '<i class="major" aria-hidden="true"></i>');
 }
+
+// One marker per era on the ruler, at its year; clicking it brings that card to the middle
+const markers = slides.map((slide, k) => {
+  const marker = document.createElement("button");
+  marker.className = "ruler-era";
+  marker.style.left = `${((slide.dataset.year - FIRST_YEAR) / (LAST_YEAR - FIRST_YEAR)) * 100}%`;
+  marker.setAttribute("aria-label", `${slide.querySelector(".slide-title").textContent}, ${slide.dataset.year}`);
+  marker.addEventListener("click", () => {
+    go(k);
+    used();
+  });
+  document.querySelector(".ruler-eras").append(marker);
+  return marker;
+});
 
 // Drag: the row follows the pointer, then is thrown by the release speed and snaps to a card
 let startX = null;
