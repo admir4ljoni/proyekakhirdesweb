@@ -169,34 +169,6 @@ body {
   color: var(--c-accent);
 }
 
-/* Image placeholder: tinted box with a kawung mark and the file name.
-   Swap for <img src="…webp" width height alt> once the images exist. */
-.ph {
-  position: relative;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--c-accent) 16%, var(--c-bg));
-}
-.ph::before {
-  content: "";
-  position: absolute;
-  top: var(--s-3);
-  right: var(--s-3);
-  width: 64px;
-  height: 64px;
-  background: var(--c-accent);
-  mask: url("../assets/img/kawung.svg") center / contain no-repeat;
-}
-.ph::after {
-  content: attr(data-caption);
-  position: absolute;
-  bottom: var(--s-2);
-  left: var(--s-3);
-  font: 500 var(--fs-small) / 1.3 var(--f-text);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--c-muted);
-}
-
 @media (max-width: 48rem) {
   .header {
     padding: var(--s-3);
