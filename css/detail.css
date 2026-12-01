@@ -22,11 +22,11 @@ main {
   padding-inline: var(--s-5);
 }
 
-/* Heading on the left, body on the right */
+/* Heading on the left, body on the right; long titles wrap onto two lines */
 .era-intro {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 60ch);
+  align-items: start;
   gap: var(--s-5);
   padding-block: var(--s-5);
 }
@@ -150,6 +150,7 @@ main {
   .era-sources {
     padding-inline: var(--s-3);
   }
+  .era-intro,
   .era-motifs,
   .era-pager {
     grid-template-columns: 1fr;
