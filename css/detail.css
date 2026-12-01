@@ -16,7 +16,8 @@ main {
 
 .era-intro,
 .era-motifs,
-.era-pager {
+.era-pager,
+.era-sources {
   padding-inline: var(--s-5);
 }
 
@@ -62,6 +63,13 @@ main {
 }
 .motif-img {
   aspect-ratio: 1;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c-accent) 16%, var(--c-bg));
+}
+.motif-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .motif figcaption {
   display: flex;
@@ -106,10 +114,39 @@ main {
   color: var(--c-accent);
 }
 
+/* Sources and image credits, so students can cite the page */
+.era-sources {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 60ch);
+  gap: var(--s-3) var(--s-5);
+  margin-top: var(--s-6);
+  color: var(--c-muted);
+  font: 400 var(--fs-ui) / 1.5 var(--f-text);
+}
+.era-sources ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: 0;
+  list-style: none;
+}
+.era-sources a {
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.era-sources a:hover {
+  color: var(--c-accent);
+}
+
 @media (max-width: 48rem) {
+  .era-sources {
+    grid-template-columns: 1fr;
+  }
   .era-intro,
   .era-motifs,
-  .era-pager {
+  .era-pager,
+  .era-sources {
     padding-inline: var(--s-3);
   }
   .era-motifs,
