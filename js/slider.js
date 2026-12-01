@@ -158,7 +158,6 @@ addEventListener("keydown", (e) => {
 // Tab to a card brings it to the middle. Keyboard focus only: a mouse click also focuses
 // the link, and must not make a side card active before the click handler sees it.
 track.addEventListener("focusin", (e) => {
-  slider.scrollLeft = 0; // focusing must not scroll the container itself
   if (e.target.matches(":focus-visible")) go(slides.indexOf(e.target.closest(".slide")));
 });
 // Keep the same card in the middle when the window changes size
@@ -181,7 +180,9 @@ if (!location.hash) {
 document.body.style.transition = "none";
 requestAnimationFrame(() => requestAnimationFrame(() => (document.body.style.transition = "")));
 document.body.setAttribute("data-js", "");
-slider.style.overflow = "hidden";
+// Clip only the sides, and not as a scroll box: the intro cards fly in from above and below,
+// focus rings stay whole, and focusing a card can never scroll the row behind the script's back
+slider.style.overflow = "clip visible";
 measure();
 x = target = centre(Math.max(0, slides.findIndex((s) => "#" + s.dataset.slug === location.hash)));
 frame();
