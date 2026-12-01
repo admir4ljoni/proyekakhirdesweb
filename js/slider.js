@@ -152,10 +152,10 @@ track.addEventListener("focusin", (e) => {
   slider.scrollLeft = 0; // focusing must not scroll the container itself
   if (e.target.matches(":focus-visible")) go(slides.indexOf(e.target.closest(".slide")));
 });
+// Keep the same card in the middle when the window changes size
 addEventListener("resize", () => {
-  const n = nearest(target);
   measure();
-  x = target = centre(n);
+  x = target = centre(active);
 });
 
 // Fresh visit (no #era in the URL): play the intro once the first images are ready
