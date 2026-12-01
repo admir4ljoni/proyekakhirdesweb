@@ -198,3 +198,14 @@ main {
     transform: translateY(var(--s-4));
   }
 }
+
+.era-keys {
+  margin-top: var(--s-4);
+  padding-inline: var(--s-5);
+  color: var(--c-muted);
+}
+@media (pointer: coarse) {
+  .era-keys {
+    display: none;
+  }
+}

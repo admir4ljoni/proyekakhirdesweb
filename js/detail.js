@@ -32,3 +32,11 @@ for (const card of document.querySelectorAll(".motif")) {
   });
   card.addEventListener("blur", () => lens.remove());
 }
+
+// Keys: ← / → go to the previous / next era, Esc goes back to all eras (same as the home page arrows)
+addEventListener("keydown", (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const selector = { ArrowLeft: 'a[rel="prev"]', ArrowRight: 'a[rel="next"]', Escape: ".header a" }[e.key];
+  const link = selector && document.querySelector(selector);
+  if (link) link.click();
+});
