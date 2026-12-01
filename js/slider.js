@@ -40,7 +40,11 @@ function setActive(n) {
   const first = active === -1;
   active = n;
   const slide = slides[n];
-  slides.forEach((s) => s.toggleAttribute("data-active", s === slide));
+  // Only the active card is in the Tab order; the arrow keys move between cards
+  slides.forEach((s) => {
+    s.toggleAttribute("data-active", s === slide);
+    s.tabIndex = s === slide ? 0 : -1;
+  });
 
   document.body.dataset.era = slide.dataset.slug;
   counter.textContent = `${pad(n + 1)} / ${pad(slides.length)}`;
@@ -141,10 +145,15 @@ addEventListener(
   { passive: true },
 );
 
-// Keyboard
+// Keyboard: arrows step one card, Home / End jump to the ends. Focus follows the row.
 addEventListener("keydown", (e) => {
-  if (e.key === "ArrowRight") go(nearest(target) + 1), used();
-  if (e.key === "ArrowLeft") go(nearest(target) - 1), used();
+  const from = nearest(target);
+  const n = { ArrowRight: from + 1, ArrowLeft: from - 1, Home: 0, End: slides.length - 1 }[e.key];
+  if (n === undefined) return;
+  e.preventDefault();
+  go(n);
+  used();
+  if (track.contains(document.activeElement)) slides[clampIndex(n)].focus({ preventScroll: true });
 });
 // Tab to a card brings it to the middle. Keyboard focus only: a mouse click also focuses
 // the link, and must not make a side card active before the click handler sees it.
