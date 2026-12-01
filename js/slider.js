@@ -10,6 +10,7 @@ const caption = document.querySelector(".slider-caption");
 const counter = document.querySelector(".header-counter");
 const ruler = document.querySelector(".ruler");
 const rulerYear = document.querySelector(".ruler-year");
+const cursor = document.querySelector(".cursor");
 const FIRST_YEAR = 1290;
 const LAST_YEAR = 2010;
 const EASE = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0.1; // share of the gap closed per frame
@@ -18,6 +19,7 @@ let x = 0;
 let target = 0;
 let active = -1;
 let mids = []; // centre of each card inside the track, in px
+let pointer = null; // last mouse position, for the custom cursor
 
 const pad = (n) => String(n).padStart(2, "0");
 const clampIndex = (n) => Math.max(0, Math.min(slides.length - 1, n));
@@ -69,6 +71,7 @@ function frame() {
     images[k].style.transform = `translateX(${offset * -10}%)`;
   });
   setActive(nearest(x));
+  updateCursor(); // the row may have moved under a still mouse
   requestAnimationFrame(frame);
 }
 
@@ -187,13 +190,23 @@ measure();
 x = target = centre(Math.max(0, slides.findIndex((s) => "#" + s.dataset.slug === location.hash)));
 frame();
 
-// Custom cursor (mouse and pen only)
-const cursor = document.querySelector(".cursor");
+// Custom cursor (mouse and pen only): a dot, "Drag" over the row, "Open" over the active card
+function updateCursor() {
+  if (!pointer) return;
+  cursor.style.transform = `translate(${pointer.x}px, ${pointer.y}px)`;
+  const el = document.elementFromPoint(pointer.x, pointer.y);
+  const slide = el?.closest(".slide");
+  cursor.dataset.state = slide?.hasAttribute("data-active") ? "open" : el?.closest(".slider-track") ? "drag" : "";
+}
 if (matchMedia("(pointer: fine)").matches) {
   addEventListener("pointermove", (e) => {
+    pointer = { x: e.clientX, y: e.clientY };
     document.body.setAttribute("data-cursor", "");
-    cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-    const slide = e.target.closest(".slide");
-    cursor.dataset.state = slide?.hasAttribute("data-active") ? "open" : e.target.closest(".slider-track") ? "drag" : "";
+    updateCursor();
+  });
+  // Hide it when the mouse leaves the window
+  document.documentElement.addEventListener("pointerleave", () => {
+    pointer = null;
+    document.body.removeAttribute("data-cursor");
   });
 }
