@@ -76,9 +76,6 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
-// Hide the nav hint after the first drag, wheel or key press
-const used = () => document.body.setAttribute("data-used", "");
-
 // Year ruler ticks, one per decade; centuries are major
 const ticks = document.querySelector(".ruler-ticks");
 for (let year = FIRST_YEAR; year <= LAST_YEAR; year += 10) {
@@ -93,7 +90,6 @@ const markers = slides.map((slide, k) => {
   marker.setAttribute("aria-label", `${slide.querySelector(".slide-title").textContent}, ${slide.dataset.year}`);
   marker.addEventListener("click", () => {
     go(k);
-    used();
   });
   document.querySelector(".ruler-eras").append(marker);
   return marker;
@@ -119,7 +115,6 @@ track.addEventListener("pointermove", (e) => {
     dragged = true;
     track.setPointerCapture(e.pointerId); // only now, so plain clicks still reach the link
     document.body.setAttribute("data-dragging", "");
-    used();
   }
   if (!dragged) return;
   speed = (e.clientX - lastX) / Math.max(1, e.timeStamp - lastT); // px per ms
@@ -158,7 +153,6 @@ addEventListener(
     target = Math.max(centre(slides.length - 1), Math.min(centre(0), target - delta));
     clearTimeout(snapTimer);
     snapTimer = setTimeout(() => go(nearest(target)), 150);
-    used();
   },
   { passive: true },
 );
@@ -170,7 +164,6 @@ addEventListener("keydown", (e) => {
   if (n === undefined) return;
   e.preventDefault();
   go(n);
-  used();
   if (track.contains(document.activeElement)) slides[clampIndex(n)].focus({ preventScroll: true });
 });
 // Tab to a card brings it to the middle. Keyboard focus only: a mouse click also focuses

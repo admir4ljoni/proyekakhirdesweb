@@ -82,25 +82,6 @@
   letter-spacing: -0.01em;
 }
 
-/* "Drag —— or use ← →", fades out after the first move */
-.nav-hint {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: var(--s-3);
-  margin-top: var(--s-3);
-  color: var(--c-muted);
-  transition: opacity var(--d-base) var(--ease-out);
-}
-.nav-hint-rule {
-  width: 40px;
-  height: 1px;
-  background: currentColor;
-}
-[data-used] .nav-hint {
-  opacity: 0;
-}
-
 /* Year ruler: one tick per decade, fixed to the bottom */
 .ruler {
   position: fixed;
@@ -185,7 +166,6 @@
    then the cards gather from scattered spots into the row ("play") */
 [data-intro="wait"] .slide,
 [data-intro="wait"] .slider-caption,
-[data-intro="wait"] .nav-hint,
 [data-intro="wait"] .ruler {
   visibility: hidden;
 }
@@ -207,7 +187,6 @@
   }
 }
 [data-intro="play"] .slider-caption,
-[data-intro="play"] .nav-hint,
 [data-intro="play"] .ruler {
   animation: fade-in var(--d-slow) var(--ease-out) 800ms both;
 }
@@ -238,8 +217,7 @@
   .slider-caption .slide-title {
     font-size: 2rem;
   }
-  .slider-caption .u-line,
-  .nav-hint {
+  .slider-caption .u-line {
     display: none;
   }
   .ruler {
