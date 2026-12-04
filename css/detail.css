@@ -1,0 +1,211 @@
+/* Era page: hero → heading + body → motifs → prev / next */
+
+main {
+  padding-bottom: var(--s-6);
+  overflow-x: clip; /* the magnifier lens may poke past the screen edge; never scroll sideways */
+}
+
+.era-hero {
+  aspect-ratio: 9 / 4; /* 1440 × 640 */
+  overflow: hidden;
+}
+.era-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.era-intro,
+.era-motifs,
+.era-pager,
+.era-sources {
+  padding-inline: var(--s-5);
+}
+
+/* Heading on the left, body on the right; long titles wrap onto two lines */
+.era-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 60ch);
+  align-items: start;
+  gap: var(--s-5);
+  padding-block: var(--s-5);
+}
+.era-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.era-heading .u-small {
+  color: var(--c-accent);
+}
+.era-title {
+  font: 300 var(--fs-hero) / 0.95 var(--f-display);
+  letter-spacing: -0.02em;
+}
+.era-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  max-width: 60ch;
+}
+
+/* Motif cards: 3 columns, 1 on small screens */
+.era-motifs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 280px));
+  gap: var(--s-4);
+  padding-bottom: var(--s-6);
+}
+.motif {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.motif-img {
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c-accent) 16%, var(--c-bg));
+}
+.motif-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.motif figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.motif-name {
+  font: italic 400 var(--fs-line) / 1.3 var(--f-display);
+}
+.motif figcaption .u-small {
+  color: var(--c-muted);
+}
+.motif:hover .motif-name,
+.motif:focus-visible .motif-name {
+  color: var(--c-accent);
+}
+
+/* Prev / next */
+.era-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  gap: var(--s-4);
+}
+.era-pager a {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--c-line);
+}
+.era-pager .u-small {
+  color: var(--c-muted);
+}
+.era-pager-next {
+  grid-column: 2;
+  align-items: flex-end;
+}
+.era-pager-name {
+  font: 400 var(--fs-title) / 1.05 var(--f-display);
+}
+.era-pager a:hover .era-pager-name {
+  color: var(--c-accent);
+}
+
+/* Sources and image credits, so students can cite the page */
+.era-sources {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 60ch);
+  gap: var(--s-3) var(--s-5);
+  margin-top: var(--s-6);
+  color: var(--c-muted);
+  font: 400 var(--fs-ui) / 1.5 var(--f-text);
+}
+.era-sources ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: 0;
+  list-style: none;
+}
+.era-sources a {
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.era-sources a:hover {
+  color: var(--c-accent);
+}
+
+@media (max-width: 48rem) {
+  .era-sources {
+    grid-template-columns: 1fr;
+  }
+  .era-intro,
+  .era-motifs,
+  .era-pager,
+  .era-sources {
+    padding-inline: var(--s-3);
+  }
+  .era-intro,
+  .era-motifs,
+  .era-pager {
+    grid-template-columns: 1fr;
+  }
+  .era-pager-next {
+    grid-column: auto;
+  }
+}
+
+/* Magnifier lens (added by detail.js) */
+.magnifier {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 180px;
+  height: 180px;
+  overflow: hidden;
+  border: 2px solid var(--c-ink);
+  border-radius: 50%;
+  background: var(--c-bg);
+  pointer-events: none;
+}
+.magnifier > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+/* Fade up while scrolling into view (browsers without support just show it) */
+@supports (animation-timeline: view()) {
+  .era-heading,
+  .era-body,
+  .motif,
+  .era-pager {
+    animation: fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--s-4));
+  }
+}
+
+.era-keys {
+  margin-top: var(--s-4);
+  padding-inline: var(--s-5);
+  color: var(--c-muted);
+}
+@media (pointer: coarse) {
+  .era-keys {
+    display: none;
+  }
+}
